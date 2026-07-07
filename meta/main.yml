@@ -1,0 +1,17 @@
+---
+galaxy_info:
+  role_name: lighthouse-role
+  author: Shaw927
+  description: Ansible role for LightHouse static web UI via nginx
+  license: MIT
+  min_ansible_version: "2.9"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+dependencies: []

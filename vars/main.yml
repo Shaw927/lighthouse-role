@@ -1,0 +1,4 @@
+---
+lighthouse_zip_url: "https://github.com/VKCOM/lighthouse/archive/refs/heads/{{ lighthouse_version }}.zip"
+nginx_conf_path: "/etc/nginx/sites-available/lighthouse.conf"
+nginx_conf_link: "/etc/nginx/sites-enabled/lighthouse.conf"

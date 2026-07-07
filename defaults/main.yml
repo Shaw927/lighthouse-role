@@ -1,0 +1,4 @@
+---
+lighthouse_version: "master"
+lighthouse_web_root: "/var/www/lighthouse"
+lighthouse_http_port: 8080

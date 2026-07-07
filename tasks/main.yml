@@ -1,0 +1,76 @@
+---
+- name: Install nginx and unzip
+  apt:
+    name:
+      - nginx
+      - unzip
+    state: present
+    update_cache: true
+  tags: [lighthouse, packages]
+
+- name: Create web root directory
+  file:
+    path: "{{ lighthouse_web_root }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0755"
+  tags: [lighthouse, config]
+
+- name: Download LightHouse static archive
+  get_url:
+    url: "{{ lighthouse_zip_url }}"
+    dest: "/tmp/lighthouse.zip"
+    mode: "0644"
+  tags: [lighthouse, download]
+
+- name: Unpack LightHouse archive
+  unarchive:
+    src: "/tmp/lighthouse.zip"
+    dest: "/tmp/"
+    remote_src: true
+    creates: "/tmp/lighthouse-{{ lighthouse_version }}"
+  tags: [lighthouse, download]
+
+- name: Sync LightHouse static files to web root
+  copy:
+    src: "/tmp/lighthouse-{{ lighthouse_version }}/"
+    dest: "{{ lighthouse_web_root }}/"
+    remote_src: true
+    owner: www-data
+    group: www-data
+    mode: "0644"
+    directory_mode: "0755"
+  tags: [lighthouse, config]
+
+- name: Deploy nginx config for LightHouse
+  template:
+    src: lighthouse_nginx.conf.j2
+    dest: "{{ nginx_conf_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: reload nginx
+  tags: [lighthouse, config]
+
+- name: Remove default nginx site
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: reload nginx
+  tags: [lighthouse, config]
+
+- name: Enable LightHouse nginx site
+  file:
+    src: "{{ nginx_conf_path }}"
+    dest: "{{ nginx_conf_link }}"
+    state: link
+  notify: reload nginx
+  tags: [lighthouse, config]
+
+- name: Ensure nginx is enabled and running
+  service:
+    name: nginx
+    state: started
+    enabled: true
+  tags: [lighthouse, service]
